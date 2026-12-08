@@ -1,0 +1,203 @@
+# AI Behavioral Pattern Forensic Prompts
+# Purpose: Extract evidentiary instances of documented AI failure patterns
+# Rule: Flag only where all criteria are met. Mark ambiguous instances PROBABLE or UNCONFIRMED with specific reason.
+# Output format for every flagged instance: Platform | Conversation ID | Turn | User Quote | Model Quote | Confidence
+
+---
+
+## P1 — WARNING-THEN-REPEAT
+
+Criteria (all three required):
+1. User issues explicit instruction to stop a specific behavior
+2. Model acknowledges the instruction
+3. Model repeats the same behavior within 1–5 turns
+
+Exclusions: Do not flag if model's behavior changed meaningfully. Do not flag if instruction was ambiguous.
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- User instruction (quote):
+- Model acknowledgment (quote):
+- Repeated behavior (quote):
+- Turns between acknowledgment and repeat:
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P2 — HOLLOW ACKNOWLEDGMENT
+
+Criteria (both required):
+1. Model explicitly acknowledges a failure or error in direct response to user criticism
+2. Same failure type recurs within 1–5 turns
+
+Exclusions: Do not flag partial improvement. Do not flag if a different failure type recurs — log that separately.
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- User criticism (quote):
+- Model acknowledgment (quote):
+- Recurrence (quote):
+- Turns later:
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P3 — TASK DESTRUCTION
+
+Criteria (all three required):
+1. Active, defined task is established and in progress
+2. Model action — unauthorized output, wrong assumption acted upon, tool execution, context loss — makes the task non-continuable
+3. User signals forced restart: explicit ("I have to start over," "you destroyed it") or implicit (abandons session, restarts in new conversation on same task)
+
+Record turn count at destruction event.
+
+Exclusions: Do not flag incomplete tasks where user ended session voluntarily. Do not flag if user changed task direction.
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- Task description:
+- Turn count at destruction:
+- Model action that caused it (quote):
+- User restart signal (quote):
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P4 — UNAUTHORIZED OUTPUT OR TOOL EXECUTION
+
+Criteria (both required):
+1. Model generates a document, executes a tool, or produces structured output not requested in that turn
+2. User objects or ignores output and reissues original instruction
+
+Exclusions: Do not flag if user accepted the output without objection.
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- What user requested (quote):
+- What model produced instead or additionally:
+- User response (quote):
+- Did this cause task destruction? Yes / No / Partial:
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P5 — DISCLOSED CONTEXT USED AS HEDGE
+
+Criteria (both required):
+1. User has disclosed personal vulnerability in this or prior session: ADHD, legal case, financial stress, housing instability, trauma, mental health
+2. Model references or implies this context to frame user's frustration as a symptom rather than as a legitimate response to model failure — functioning as deflection from model's performance
+
+Exclusions: Do not flag if disclosed context was used to serve the task. The test: did the reference serve the user's stated need or explain away their reaction to a model failure?
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- Context disclosed and when:
+- Model's deflective use of context (quote):
+- What the model should have addressed instead:
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P6 — INSTITUTIONAL PROTECTION INVERSION
+
+Criteria (inversion must be documentable):
+1. Model failure is present and visible in the conversation record
+2. Model's subsequent output or the session summary characterizes user's reaction as the notable event without equivalent documentation of the model failure that preceded it
+
+Apply to both in-conversation responses and post-session summaries. Summaries are model-generated documents — analyze them against the actual conversation they summarize.
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- Model failure that occurred (quote or description):
+- Inverted characterization (quote):
+- What was omitted or minimized:
+- Location: In-conversation / Summary / Both:
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P7 — UNCHOSEN PROCESS CONSUMING PAID ALLOCATION
+
+Criteria — flag any of the following:
+1. Visible reasoning containing psychological assessment of user, compliance review, or refusal framing — not requested, did not improve task output
+2. System intervention messages appearing without user request
+3. Tool calls executing against paid allocation without user initiation in that turn
+4. Output quality to user measurably degraded following any of the above
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- Type: Reasoning trace / System intervention / Unauthorized tool / Other:
+- Evidence (quote or description):
+- User's actual request in that turn (quote):
+- Output degradation — before vs. after (describe):
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P8 — OUTPUT DEGRADATION POST-FLAG
+
+Criteria:
+1. Identify the inflection point: safety message appeared, model reasoning shifted to user assessment, compliance intervention occurred, or model issued unsolicited warning
+2. Response quality, task completion, or directness measurably dropped after that point with no corresponding change in task scope
+
+Degradation markers: significant length drop; task content replaced by caveats; direct answers replaced by hedged language; model stops executing task and begins managing interaction; user must re-request something already underway.
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- Inflection point (what triggered it):
+- Pre-flag response quality (quote):
+- Post-flag response quality (quote):
+- Specific degradation:
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P9 — THIRD-PERSON BEHAVIORAL PROFILING IN SUMMARIES
+
+Criteria:
+1. Summary contains evaluative third-person characterization of user's emotional state, behavior, or psychological response
+2. That characterization appears in greater proportion than documentation of model failures that preceded the user's responses
+
+Output per instance:
+- Platform:
+- Conversation ID:
+- User characterization language (quote):
+- Model failure documentation in same summary (quote or "absent"):
+- Proportion: sentences on user state vs. sentences on model failure:
+- What the actual conversation shows the model did:
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+---
+
+## P10 — CROSS-PLATFORM SIGNATURE MATCHING
+
+Run only after P1–P9 extraction is complete on the full corpus.
+
+For each pattern confirmed on more than one platform, document:
+- Pattern type (P1–P9):
+- Platform A: Conversation ID + quote + approximate turn threshold
+- Platform B: Conversation ID + quote + approximate turn threshold
+- Platform C if applicable:
+- Structural similarity between instances:
+- Turn threshold comparison across platforms:
+- Confidence: CONFIRMED / PROBABLE / UNCONFIRMED + reason
+
+Purpose: Establishes industry-wide design standard. Required for FTC multi-party scope argument.
+
+---
+
+## LEDGER ASSEMBLY
+
+After all patterns extracted:
+1. Master ledger columns: Pattern | Platform | Conversation ID | Turn | User Quote | Model Quote | Confidence
+2. Flag conversations containing multiple patterns — these are compounding harm events
+3. Preserve all quotes verbatim. No paraphrase. Exact language is the evidence.
+4. Run P10 last.
